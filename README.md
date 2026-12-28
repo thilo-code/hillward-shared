@@ -7,13 +7,13 @@ Gemeinsame Matching-/Verfügbarkeitslogik für [hillward-rental](https://github.
 - `src/itemMatching.mjs` — `normalizeName`, `isHillwardSource`, `findMatchingType` (exakte Übereinstimmung nach Normalisierung, dann Aliase — kein Fuzzy-Matching).
 - `src/dateRange.mjs` — `rangesOverlap` (einfacher ISO-String-Vergleich).
 - `src/lightlistPdf.mjs` — Lightlist-PDF-Vorlage im Hillward-CI für beide Tools. `renderLightlistHtml(data, opts)` liefert ein druckfertiges A4-HTML-Dokument; Adapter `lightlistFromLightbase(projekt)` (projekt.json, Transport aus `meta.transporter`) und `lightlistFromRental({ project, bookings, itemTypes, externalItems, transport })`. Im Browser: `printLightlistHtml(html)` → Druckdialog „Als PDF sichern“. Serverseitig: HTML mit Chromium (Puppeteer/Playwright, `preferCSSPageSize: true`, `printBackground: true`) in PDF rendern.
-- `src/availability.mjs` — `findConflicts`, `BLOCKING_PROJECT_STATUSES` (kanonische Quelle für die drei blockierenden Projekt-Status: `angefragt`, `bestaetigt`, `laufend`).
+- `src/availability.mjs` — `findConflicts`, `BLOCKING_PROJECT_STATUSES` (kanonische Quelle für die blockierenden Projekt-Status `bestaetigt`, `laufend`; seit v1.4.0 blockiert `angefragt` nicht mehr, `findTentativeOverlaps` liefert es als Hinweis).
 
 ## Was hier bewusst NICHT lebt
 
-Keine Postgres-Function/Stored Procedure — die eigentliche Sicherheit gegen Doppelbuchung ist ein DB-Exclusion-Constraint in hillward-rental (`drizzle/0010_booking_overlap_constraint.sql`), nicht diese Logik hier. Matching/Verfügbarkeit bleibt in JS, wo es mit Vitest einfach zu testen ist.
+Keine Postgres-Function/Stored Procedure — die eigentliche Sicherheit gegen Doppelbuchung ist ein DB-Exclusion-Constraint in hillward-rental (`drizzle/0010_booking_overlap_constraint.sql`, seit v1.4.0 `0063_reservierung_ab_bestaetigt.sql`), nicht diese Logik hier. Matching/Verfügbarkeit bleibt in JS, wo es mit Vitest einfach zu testen ist.
 
-**Bekannte, akzeptierte Restdopplung:** Die Statusliste (`angefragt`/`bestaetigt`/`laufend`) steht auch als literale SQL-Bedingung im DB-Trigger in hillward-rental (siehe `drizzle/0010_booking_overlap_constraint.sql`) — SQL kann keine JS-Konstante importieren. Drei String-Literale, kein größeres Risiko.
+**Bekannte, akzeptierte Restdopplung:** Die Statusliste (`bestaetigt`/`laufend`) steht auch als literale SQL-Bedingung im DB-Trigger in hillward-rental (siehe `drizzle/0010_booking_overlap_constraint.sql`, seit v1.4.0 `0063_reservierung_ab_bestaetigt.sql`) — SQL kann keine JS-Konstante importieren. Drei String-Literale, kein größeres Risiko.
 
 ## Versionierung
 
