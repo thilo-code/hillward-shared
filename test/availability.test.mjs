@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { rangesOverlap } from '../src/dateRange.mjs'
-import { findConflicts } from '../src/availability.mjs'
+import { findConflicts, findTentativeOverlaps } from '../src/availability.mjs'
 
 describe('rangesOverlap', () => {
   it('kein Konflikt bei exakter Angrenzung (Ende 18.07. / Start 19.07.)', () => {
@@ -55,6 +55,13 @@ describe('findConflicts', () => {
   it('ignoriert die per excludeBookingId ausgeschlossene Buchung (z.B. beim Bearbeiten)', () => {
     const conflicts = findConflicts('2026-07-15', '2026-07-15', existing, 'b1')
     expect(conflicts).toHaveLength(0)
+  })
+
+  it('„angefragt“ blockiert nicht mehr (seit v1.4.0), erscheint aber als Hinweis', () => {
+    expect(findConflicts('2026-08-02', '2026-08-03', existing)).toHaveLength(0)
+    const hint = findTentativeOverlaps('2026-08-02', '2026-08-03', existing)
+    expect(hint.map((b) => b.id)).toEqual(['b2'])
+    expect(findTentativeOverlaps('2026-08-02', '2026-08-03', existing, 'b2')).toHaveLength(0)
   })
 
   it('findet keinen Konflikt außerhalb aller bestehenden Zeiträume', () => {
